@@ -272,7 +272,7 @@ public sealed partial class LukangMaze : MonoBehaviour
         Vector3 step = displacement / steps;
         CollisionFlags collisions = CollisionFlags.None;
         for (int i = 0; i < steps; i++)
-            collisions |= rider.Move(step);
+            collisions |= rider.Move(squareStreet ? AllowPlayerStepPastCrowd(step) : step);
         return collisions;
     }
 
@@ -284,8 +284,11 @@ public sealed partial class LukangMaze : MonoBehaviour
         float phase = strideDistance / StepLength * Mathf.PI;
         float sway = Mathf.Sin(phase);
         float bob = Mathf.Cos(phase * 2);
-        eyes.localPosition = new Vector3(sway * .022f * gaitWeight, EyeHeight + bob * .034f * gaitWeight, 0);
-        eyes.localRotation = Quaternion.Euler(4 + bob * .6f * gaitWeight, 0, sway * .85f * gaitWeight);
+        float bobAmount = squareStreet ? .007f : .034f;
+        float swayAmount = squareStreet ? 0 : .022f;
+        eyes.localPosition = new Vector3(sway * swayAmount * gaitWeight, EyeHeight + bob * bobAmount * gaitWeight, 0);
+        eyes.localRotation = squareStreet ? Quaternion.Euler(4, 0, 0) :
+            Quaternion.Euler(4 + bob * .6f * gaitWeight, 0, sway * .85f * gaitWeight);
     }
 
     private void UpdateTraffic(float dt)
@@ -387,7 +390,7 @@ public sealed partial class LukangMaze : MonoBehaviour
 
     private void OnGUI()
     {
-        if (rider == null) return;
+        if (rider == null || (squareStreet && !squareReady)) return;
         if (label == null)
         {
             Font font = Font.CreateDynamicFontFromOSFont(

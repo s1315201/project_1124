@@ -216,18 +216,23 @@ public sealed partial class LukangMaze
         return legs;
     }
 
-    private Transform Wall(Transform root, Vector3 point, float length, float yaw = 0)
+    private Transform Wall(Transform root, Vector3 point, float length, float yaw = 0, float depth = .28f)
     {
         Transform frame = Group("紅磚牆", root, point);
         frame.localRotation = Quaternion.Euler(0, yaw, 0);
         Material finish = Paint("Red brick", Color.white, bricks, new Vector2(length / 1.92f, 2.8f / 1.4f));
-        Box(frame, "磚牆", new Vector3(0, 1.4f, 0), new Vector3(length, 2.8f, .28f), finish);
+        Box(frame, "磚牆", new Vector3(0, 1.4f, 0), new Vector3(length, 2.8f, depth), finish);
         var barrier = frame.gameObject.AddComponent<BoxCollider>();
         barrier.center = new Vector3(0, 1.49f, 0);
-        barrier.size = new Vector3(length + .08f, 3.02f, .32f);
-        Box(frame, "石牆腳", new Vector3(0, .12f, 0), new Vector3(length, .24f, .31f), plaster);
-        Box(frame, "瓦頂", new Vector3(0, 2.83f, 0), new Vector3(length + .09f, .12f, .43f), dark);
-        Box(frame, "頂脊", new Vector3(0, 2.93f, 0), new Vector3(length + .07f, .11f, .20f), dark);
+        barrier.size = new Vector3(length + .08f, 3.02f, depth + .04f);
+        // Crosswise walls overlap at corners. Stagger their exposed horizontal faces.
+        float crosswise = squareStreet && Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > .5f ? .024f : 0;
+        Box(frame, "石牆腳", new Vector3(0, (.24f + crosswise) / 2, 0),
+            new Vector3(length, .24f + crosswise, depth + .03f), plaster);
+        Box(frame, "瓦頂", new Vector3(0, 2.83f + crosswise, 0),
+            new Vector3(length + (squareStreet ? 0 : .09f), .12f, depth + .15f), dark);
+        Box(frame, "頂脊", new Vector3(0, 2.93f + crosswise, 0),
+            new Vector3(length + (squareStreet ? 0 : .07f), .11f, .20f), dark);
         return frame;
     }
 
